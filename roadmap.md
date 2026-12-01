@@ -6,3 +6,4 @@
 - [ ] Verify authentication, shopping, checkout, tracking, admin changes, tests, and production build.
 
 - [x] Navigation-only: shared Home, Shop, Cart count, Account links and client-routed Continue Shopping.
+- [x] Apply and verify the Christmas theme across existing pages without changing shop behavior.

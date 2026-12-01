@@ -59,6 +59,9 @@
   --color-ink: var(--ink);
   --color-ink-foreground: var(--ink-foreground);
   --color-ink-muted: var(--ink-muted);
+  --color-festive-green: var(--festive-green);
+  --color-festive-red: var(--festive-red);
+  --color-festive-foreground: var(--festive-foreground);
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -71,6 +74,9 @@
 }
 
 :root {
+  --festive-green: oklch(0.31 0.065 158);
+  --festive-red: oklch(0.55 0.19 24);
+  --festive-foreground: oklch(0.985 0.005 90);
   --radius: 0.625rem;
   --success: oklch(0.527 0.154 150.069);
   --success-foreground: oklch(1 0 0);
@@ -115,6 +121,9 @@
 }
 
 .dark {
+  --festive-green: oklch(0.27 0.055 158);
+  --festive-red: oklch(0.67 0.18 24);
+  --festive-foreground: oklch(0.985 0.005 90);
   --success: oklch(0.627 0.17 149);
   --success-foreground: oklch(1 0 0);
   --gold: oklch(0.82 0.14 84);
@@ -155,6 +164,42 @@
   --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.551 0.027 264.364);
+}
+
+.christmas-theme {
+  --primary: oklch(0.47 0.17 24);
+  --primary-foreground: var(--festive-foreground);
+  --success: oklch(0.43 0.105 155);
+  --secondary: oklch(0.955 0.018 155);
+  --secondary-foreground: oklch(0.29 0.045 155);
+  --muted: oklch(0.975 0.009 155);
+  --muted-foreground: oklch(0.48 0.025 155);
+  --accent: oklch(0.95 0.02 155);
+  --accent-foreground: oklch(0.29 0.045 155);
+  --border: oklch(0.91 0.016 155);
+  --input: oklch(0.86 0.02 155);
+  --ring: var(--festive-green);
+  --ink: oklch(0.18 0.018 155);
+  --ink-muted: oklch(0.79 0.018 155);
+}
+
+.christmas-theme.dark,
+.christmas-theme .dark {
+  --primary: oklch(0.67 0.18 24);
+  --primary-foreground: oklch(0.16 0.025 24);
+  --background: oklch(0.16 0.018 155);
+  --foreground: var(--festive-foreground);
+  --card: oklch(0.22 0.025 155);
+  --card-foreground: var(--festive-foreground);
+  --secondary: oklch(0.29 0.035 155);
+  --secondary-foreground: var(--festive-foreground);
+  --muted: oklch(0.19 0.018 155);
+  --muted-foreground: oklch(0.77 0.02 155);
+  --accent: oklch(0.29 0.035 155);
+  --accent-foreground: var(--festive-foreground);
+  --border: oklch(0.36 0.025 155);
+  --input: oklch(0.4 0.025 155);
+  --ring: var(--gold);
 }
 
 @layer base {

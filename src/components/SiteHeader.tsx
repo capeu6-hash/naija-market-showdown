@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Headphones, Home, LogOut, ShoppingBag, ShoppingCart, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ChristmasTrim } from "@/components/ChristmasTrim";
 import { SUPPORT_WA } from "@/components/SiteFooter";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -30,6 +31,7 @@ export function SiteHeader() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-ink-muted/20 bg-ink/95 text-ink-foreground backdrop-blur">
+        <ChristmasTrim />
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <Link to="/" className="shrink-0 text-lg font-extrabold tracking-tight text-ink-foreground">
             ShopArena <span className="text-gold">NG</span>

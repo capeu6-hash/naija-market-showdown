@@ -17,3 +17,4 @@
 - Unconfirmed supplier costs use product_private.cost_confirmed=false and display no profit until confirmed. Why: estimated catalog prices must not become fictitious margins.
 
 - Mount the shared navigation once in the root inside session/cart providers, and reuse Storefront for Home and Shop; use TanStack Links for navigation. Why: every page keeps consistent live cart counts without full document reloads.
+- Apply seasonal styling through the root theme class and shared header trim, using semantic CSS tokens. Why: all pages receive the same decoration without changing shopping or account behavior.
