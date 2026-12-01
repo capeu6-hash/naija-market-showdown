@@ -1,9 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Minus, Plus, Copy, CheckCircle2, Loader2 } from "lucide-react";
-import { SiteHeader } from "@/components/SiteHeader";
+import { Minus, Plus, Copy, CheckCircle2, Loader2, ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useCart, naira } from "@/lib/cart";
 import { createOrder, markTransferSent, getOrderStatus } from "@/lib/shop.functions";
 import { COUNTRIES, LAGOS_AREAS, NG_STATES, STORE_WHATSAPP, deliveryFee } from "@/lib/delivery";
@@ -57,6 +57,10 @@ function PaymentStatus({ ref_, total }: { ref_: string; total: number }) {
   );
 }
 
+function ContinueShopping() {
+  return <Button asChild variant="outline"><Link to="/shop" hash="shop" preload="intent"><ArrowLeft />Continue Shopping</Link></Button>;
+}
+
 function CheckoutView() {
   const { items, setQty, total: cartTotal, clear } = useCart();
   const create = useServerFn(createOrder);
@@ -106,16 +110,17 @@ function CheckoutView() {
 
   if (!placed && items.length === 0) {
     return (
-      <div className="min-h-screen bg-muted"><SiteHeader />
-        <main className="mx-auto max-w-md px-4 py-6"><div className="rounded-2xl bg-card p-5 shadow-sm"><p className="text-sm text-muted-foreground">Your cart is empty.</p></div></main>
+      <div className="min-h-screen bg-muted">
+        <main className="mx-auto max-w-md px-4 py-6"><div className="rounded-2xl bg-card p-5 shadow-sm"><p className="mb-4 text-sm text-muted-foreground">Your cart is empty.</p><ContinueShopping /></div></main>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-muted">
-      <SiteHeader />
+      
       <main className="mx-auto grid max-w-5xl gap-4 px-4 py-6 md:grid-cols-[1fr_340px]">
+        <div className="order-first md:col-span-2"><ContinueShopping /></div>
         <section className="order-2 rounded-2xl bg-card p-5 shadow-sm md:order-1">
           {step === "form" && (
             <>

@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Headphones, LogOut, ShoppingCart, UserRound } from "lucide-react";
+import { Headphones, Home, LogOut, ShoppingBag, ShoppingCart, UserRound } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { SUPPORT_WA } from "@/components/SiteFooter";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -41,20 +42,31 @@ export function SiteHeader() {
               <div className="flex items-center gap-1 rounded-lg border border-ink-muted/30 px-2 py-1.5">
                 <UserRound className="h-4 w-4 text-gold" />
                 <span className="hidden max-w-24 truncate text-sm font-semibold md:inline">{displayName}</span>
-                <button type="button" onClick={signOut} aria-label="Log out" title="Log out" className="rounded-md p-1 text-ink-muted hover:text-ink-foreground">
+                <Button variant="ghost" size="icon" type="button" onClick={signOut} aria-label="Log out" title="Log out" className="h-7 w-7 text-ink-muted hover:bg-ink-muted/20 hover:text-ink-foreground">
                   <LogOut className="h-4 w-4" />
-                </button>
+                </Button>
               </div>
             ) : (
               <Link to="/login" aria-label="Sign in" className="inline-flex items-center gap-1.5 rounded-lg border border-ink-muted/30 px-3 py-2 text-sm font-semibold hover:bg-ink-muted/20">
                 <UserRound className="h-4 w-4" /> <span className="hidden sm:inline">Sign in</span>
               </Link>
             ))}
-            <Link to="/checkout" aria-label={`Cart with ${count} items, ${naira(total)}`} className="inline-flex items-center gap-2 rounded-lg bg-gold px-3 py-2 text-sm font-bold text-gold-foreground">
-              <ShoppingCart className="h-4 w-4" /> <span>{count}</span><span className="hidden md:inline">· {naira(total)}</span>
-            </Link>
           </div>
         </div>
+        <nav aria-label="Main navigation" className="mx-auto grid max-w-6xl grid-cols-4 gap-1 px-4 pb-3 sm:flex sm:gap-2">
+          <Button asChild variant="ghost" className="h-10 px-2 text-ink-foreground hover:bg-ink-muted/20 hover:text-ink-foreground sm:px-4">
+            <Link to="/" preload="intent" activeOptions={{ exact: true }} activeProps={{ className: "bg-ink-muted/20 text-gold" }}><Home />Home</Link>
+          </Button>
+          <Button asChild variant="ghost" className="h-10 px-2 text-ink-foreground hover:bg-ink-muted/20 hover:text-ink-foreground sm:px-4">
+            <Link to="/shop" hash="shop" preload="intent" activeProps={{ className: "bg-ink-muted/20 text-gold" }}><ShoppingBag />Shop</Link>
+          </Button>
+          <Button asChild variant="premium" className="h-10 px-2 sm:px-4">
+            <Link to="/checkout" aria-label={`Cart (${count})`} title={`Cart total: ${naira(total)}`} preload="intent"><ShoppingCart /><span>Cart ({count})</span></Link>
+          </Button>
+          <Button asChild variant="ghost" className="h-10 px-2 text-ink-foreground hover:bg-ink-muted/20 hover:text-ink-foreground sm:px-4">
+            <Link to="/login" preload="intent" activeProps={{ className: "bg-ink-muted/20 text-gold" }}><UserRound />Account</Link>
+          </Button>
+        </nav>
       </header>
       <div className="bg-gold px-4 py-2 text-center text-xs font-semibold text-gold-foreground sm:text-sm">
         All products supplied by GoGo Gadget · Lagos delivery 24-48hrs · Pay by bank transfer

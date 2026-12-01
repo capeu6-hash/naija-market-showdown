@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { CartProvider } from "../lib/cart";
 import { CustomerSessionProvider } from "../lib/customer-session";
+import { SiteHeader } from "../components/SiteHeader";
 import { Toaster } from "../components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -123,6 +124,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <CustomerSessionProvider>
         <CartProvider>
+          <SiteHeader />
           <Outlet />
           <Toaster position="top-center" />
         </CartProvider>

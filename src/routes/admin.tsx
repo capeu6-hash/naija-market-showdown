@@ -3,7 +3,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Pencil, Trash2 } from "lucide-react";
-import { SiteHeader } from "@/components/SiteHeader";
 import { SalesAnalytics } from "@/components/SalesAnalytics";
 import { AiBulkAdd } from "@/components/admin/AiBulkAdd";
 import { ProductForm, emptyProduct, type ProductDraft } from "@/components/admin/ProductForm";
@@ -40,7 +39,7 @@ function AdminPage() {
   const logout = () => { localStorage.removeItem(TOKEN_KEY); setToken(null); };
   return (
     <div className="min-h-screen bg-muted">
-      <SiteHeader />
+      
       {token ? <AdminView token={token} onLogout={logout} /> : <Login onLogin={(t) => { localStorage.setItem(TOKEN_KEY, t); setToken(t); }} />}
     </div>
   );

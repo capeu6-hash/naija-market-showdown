@@ -3,7 +3,6 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { MessageCircle, Truck } from "lucide-react";
-import { SiteHeader } from "@/components/SiteHeader";
 import { ProductCard } from "@/components/ProductCard";
 import { useCart, naira } from "@/lib/cart";
 import { productsQuery } from "@/lib/catalog";
@@ -30,7 +29,7 @@ export const Route = createFileRoute("/product/$id")({
       : [{ title: "Product unavailable — ShopArena NG" }, { name: "robots", content: "noindex" }],
   }),
   notFoundComponent: () => (
-    <div className="min-h-screen bg-muted"><SiteHeader />
+    <div className="min-h-screen bg-muted">
       <p className="py-20 text-center text-muted-foreground">This product is no longer available. <Link to="/" className="font-semibold text-foreground underline">Back to shop</Link></p>
     </div>
   ),
@@ -67,7 +66,7 @@ function ProductPage() {
 
   return (
     <div className="min-h-screen bg-muted pb-10">
-      <SiteHeader />
+      
       <main className="mx-auto max-w-6xl px-4 py-5">
         <Link to="/" className="text-sm text-muted-foreground hover:underline">← Back to shop</Link>
         <div className="mt-3 grid gap-5 md:grid-cols-2">

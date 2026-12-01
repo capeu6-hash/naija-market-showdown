@@ -4,3 +4,5 @@
 - [ ] Rebuild the admin area with overview, products, orders, users, messages, and editable store/bank settings.
 - [ ] Add customer care, WhatsApp support, FAQs, and contact form.
 - [ ] Verify authentication, shopping, checkout, tracking, admin changes, tests, and production build.
+
+- [x] Navigation-only: shared Home, Shop, Cart count, Account links and client-routed Continue Shopping.
