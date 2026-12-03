@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Minus, Plus, Copy, CheckCircle2, Loader2, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useCart, naira } from "@/lib/cart";
+import { useCart, naira, lineKey } from "@/lib/cart";
 import { createOrder, markTransferSent, getOrderStatus } from "@/lib/shop.functions";
 import { COUNTRIES, LAGOS_AREAS, NG_STATES, STORE_WHATSAPP, deliveryFee } from "@/lib/delivery";
 
@@ -75,7 +75,7 @@ function CheckoutView() {
   const subtotal = placed?.subtotal ?? cartTotal;
   const fee = placed?.fee ?? deliveryFee(f.country, f.state, f.region);
   const grand = placed?.total ?? subtotal + fee;
-  const summary = placed?.lines ?? items.map((i) => ({ name: i.name, qty: i.qty, price: i.selling_price }));
+  const summary = placed?.lines ?? items.map((i) => ({ name: i.name, qty: i.qty, price: i.selling_price, color: i.color?.name ?? null }));
 
   const submit = async (): Promise<void> => {
     if (f.name.trim().length < 2) { toast.error("Enter your full name"); return; }
@@ -85,7 +85,7 @@ function CheckoutView() {
     if (f.address.trim().length < 10) { toast.error("Enter your detailed home address"); return; }
     setBusy(true);
     try {
-      const o = await create({ data: { customer_name: f.name, customer_email: f.email, phone: f.phone, country: f.country, state: f.state, town: f.town, region: f.region, address: f.address, items: items.map((i) => ({ id: i.id, qty: i.qty })) } });
+      const o = await create({ data: { customer_name: f.name, customer_email: f.email, phone: f.phone, country: f.country, state: f.state, town: f.town, region: f.region, address: f.address, items: items.map((i) => ({ id: i.id, qty: i.qty, color: i.color?.name ?? null })) } });
       setPlaced(o);
       clear();
       setStep("pay");
@@ -185,18 +185,18 @@ function CheckoutView() {
           <ul className="space-y-2 text-sm">
             {step === "form"
               ? items.map((i) => (
-                  <li key={i.id} className="flex items-center justify-between gap-2">
-                    <span className="flex-1">{i.name}</span>
+                  <li key={lineKey(i)} className="flex items-center justify-between gap-2">
+                    <span className="flex-1">{i.name}{i.color && <span className="ml-1 inline-flex items-center gap-1 text-xs text-muted-foreground"><span className="inline-block h-3 w-3 rounded-full border border-border" style={{ backgroundColor: i.color.code }} />Colour: {i.color.name}</span>}</span>
                     <span className="flex items-center gap-1">
-                      <button aria-label="Decrease" onClick={() => setQty(i.id, i.qty - 1)} className="rounded border border-border p-1"><Minus className="h-3 w-3" /></button>
+                      <button aria-label="Decrease" onClick={() => setQty(lineKey(i), i.qty - 1)} className="rounded border border-border p-1"><Minus className="h-3 w-3" /></button>
                       <span className="w-5 text-center">{i.qty}</span>
-                      <button aria-label="Increase" onClick={() => setQty(i.id, i.qty + 1)} className="rounded border border-border p-1"><Plus className="h-3 w-3" /></button>
+                      <button aria-label="Increase" onClick={() => setQty(lineKey(i), i.qty + 1)} className="rounded border border-border p-1"><Plus className="h-3 w-3" /></button>
                     </span>
                     <span className="w-20 text-right">{naira(i.qty * i.selling_price)}</span>
                   </li>
                 ))
               : summary.map((l) => (
-                  <li key={l.name} className="flex justify-between"><span>{l.name} × {l.qty}</span><span>{naira(l.price * l.qty)}</span></li>
+                  <li key={l.name + (l.color ?? "")} className="flex justify-between"><span>{l.name}{l.color ? ` (Colour: ${l.color})` : ""} × {l.qty}</span><span>{naira(l.price * l.qty)}</span></li>
                 ))}
           </ul>
           <div className="mt-3 space-y-1 border-t border-border pt-3 text-sm">

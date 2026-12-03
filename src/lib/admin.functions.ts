@@ -118,6 +118,7 @@ const productFields = z.object({
   selling_price: z.number().positive(),
   old_price: z.number().min(0).nullable(),
   stock: z.number().int().min(0).max(100000),
+  colors: z.array(z.object({ name: z.string().trim().min(1).max(40), code: z.string().trim().regex(/^#[0-9a-fA-F]{3,8}$/, "Colour code must look like #FF0000") })).max(30).optional(),
 });
 type ProductFields = z.infer<typeof productFields>;
 
@@ -125,6 +126,7 @@ async function writeProduct(db: Awaited<ReturnType<typeof admin>>, id: string | 
   const row = {
     name: d.name, description: d.description || null, image_url: d.image_url || null, images: d.images,
     category: d.category, selling_price: d.selling_price, old_price: d.old_price, stock: d.stock,
+    ...(d.colors ? { colors: d.colors } : {}),
   };
   let pid = id;
   if (pid) {

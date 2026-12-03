@@ -1,11 +1,15 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
-export type CartItem = { id: string; name: string; selling_price: number; stock: number; image_url: string | null; qty: number };
+export type CartColor = { name: string; code: string };
+export type CartItem = { id: string; name: string; selling_price: number; stock: number; image_url: string | null; qty: number; color?: CartColor | null };
+
+/** One cart line per product + colour. */
+export const lineKey = (i: { id: string; color?: CartColor | null }) => (i.color ? `${i.id}::${i.color.name}` : i.id);
 
 type Ctx = {
   items: CartItem[];
   add: (p: Omit<CartItem, "qty">) => void;
-  setQty: (id: string, qty: number) => void;
+  setQty: (key: string, qty: number) => void;
   clear: () => void;
   count: number;
   total: number;
@@ -28,12 +32,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const add: Ctx["add"] = (p) =>
     setItems((prev) => {
-      const ex = prev.find((i) => i.id === p.id);
-      if (ex) return prev.map((i) => (i.id === p.id ? { ...i, qty: Math.min(i.qty + 1, p.stock) } : i));
+      const k = lineKey(p);
+      const ex = prev.find((i) => lineKey(i) === k);
+      if (ex) return prev.map((i) => (lineKey(i) === k ? { ...i, qty: Math.min(i.qty + 1, p.stock) } : i));
       return [...prev, { ...p, qty: 1 }];
     });
   const setQty: Ctx["setQty"] = (id, qty) =>
-    setItems((prev) => (qty <= 0 ? prev.filter((i) => i.id !== id) : prev.map((i) => (i.id === id ? { ...i, qty: Math.min(qty, i.stock) } : i))));
+    setItems((prev) => (qty <= 0 ? prev.filter((i) => lineKey(i) !== id) : prev.map((i) => (lineKey(i) === id ? { ...i, qty: Math.min(qty, i.stock) } : i))));
   const clear = () => setItems([]);
   const count = items.reduce((s, i) => s + i.qty, 0);
   const total = items.reduce((s, i) => s + i.qty * i.selling_price, 0);

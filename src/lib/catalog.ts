@@ -4,6 +4,18 @@ import { supabase } from "@/integrations/supabase/client";
 export const CATEGORIES = ["Phones", "Laptops", "Fashion", "Shoes", "Bags", "Gadgets"] as const;
 export type SortKey = "newest" | "price_asc" | "price_desc" | "best";
 
+export type ProductColor = { name: string; code: string };
+
+/** Keeps only well-formed colour entries (name + #hex code). */
+export function parseColors(v: unknown): ProductColor[] {
+  if (!Array.isArray(v)) return [];
+  return v.flatMap((c) => {
+    const name = typeof c?.name === "string" ? c.name.trim() : "";
+    const code = typeof c?.code === "string" ? c.code.trim() : "";
+    return name && /^#[0-9a-fA-F]{3,8}$/.test(code) ? [{ name, code }] : [];
+  });
+}
+
 export type Product = {
   id: string;
   name: string;
@@ -16,6 +28,7 @@ export type Product = {
   stock: number;
   sold_count: number;
   created_at: string;
+  colors: ProductColor[];
 };
 
 export const productsQuery = queryOptions({
@@ -23,7 +36,7 @@ export const productsQuery = queryOptions({
   queryFn: async (): Promise<Product[]> => {
     const { data, error } = await supabase
       .from("public_products")
-      .select("id, name, description, image_url, images, selling_price, old_price, category, stock, sold_count, created_at")
+      .select("id, name, description, image_url, images, selling_price, old_price, category, stock, sold_count, created_at, colors")
       .order("created_at", { ascending: false });
     if (error) throw error;
     return (data ?? []).map((p) => ({
@@ -38,6 +51,7 @@ export const productsQuery = queryOptions({
       stock: p.stock ?? 0,
       sold_count: p.sold_count ?? 0,
       created_at: p.created_at ?? "",
+      colors: parseColors(p.colors),
     }));
   },
 });

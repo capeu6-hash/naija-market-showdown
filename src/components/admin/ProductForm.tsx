@@ -2,14 +2,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { saveProduct, uploadProductImage } from "@/lib/admin.functions";
-import { CATEGORIES, productProfit } from "@/lib/catalog";
+import { CATEGORIES, productProfit, type ProductColor } from "@/lib/catalog";
 import { naira } from "@/lib/cart";
 
 export type ProductDraft = {
   id: string | null; name: string; description: string; image_url: string; images: string[]; category: string;
-  cost_price_private: number | null; delivery_cost: number; selling_price: number; old_price: number | null; stock: number; supplier_id: string | null;
+  cost_price_private: number | null; delivery_cost: number; selling_price: number; old_price: number | null; stock: number; supplier_id: string | null; colors: ProductColor[];
 };
-export const emptyProduct = (): ProductDraft => ({ id: null, name: "", description: "", image_url: "", images: [], category: "Phones", cost_price_private: null, delivery_cost: 0, selling_price: 0, old_price: null, stock: 10, supplier_id: null });
+export const emptyProduct = (): ProductDraft => ({ id: null, name: "", description: "", image_url: "", images: [], category: "Phones", cost_price_private: null, delivery_cost: 0, selling_price: 0, old_price: null, stock: 10, supplier_id: null, colors: [] });
 
 const field = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring";
 const label = "mb-1 block text-xs font-semibold";
@@ -36,6 +36,9 @@ export function ProductForm({ token, initial, suppliers, onDone, onCancel }: { t
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const set = <K extends keyof ProductDraft>(k: K, v: ProductDraft[K]) => setF((p) => ({ ...p, [k]: v }));
+  const [cName, setCName] = useState("");
+  const [cCode, setCCode] = useState("#000000");
+  const setColor = (i: number, patch: Partial<ProductColor>) => setF((p) => ({ ...p, colors: p.colors.map((c, j) => (j === i ? { ...c, ...patch } : c)) }));
   const num = (v: string) => (v === "" ? 0 : Number(v));
 
   return (
@@ -61,6 +64,31 @@ export function ProductForm({ token, initial, suppliers, onDone, onCancel }: { t
         <select className={field} value={f.supplier_id ?? ""} onChange={(e) => set("supplier_id", e.target.value || null)}>
           <option value="">No supplier</option>{suppliers.map((s) => <option key={s.id} value={s.id}>{s.business_name}</option>)}
         </select></div>
+      <fieldset className="md:col-span-2 rounded-xl border border-border p-3">
+        <legend className="px-1 text-xs font-semibold">Colours (leave empty if this product has no colour options)</legend>
+        <ul className="space-y-2">
+          {f.colors.map((c, i) => (
+            <li key={i} className="flex items-center gap-2">
+              <input type="color" aria-label={`Colour code for ${c.name}`} value={c.code.length === 7 ? c.code : "#000000"} onChange={(e) => setColor(i, { code: e.target.value })} className="h-9 w-10 shrink-0 cursor-pointer rounded border border-input" />
+              <input aria-label="Colour name" className={field} value={c.name} onChange={(e) => setColor(i, { name: e.target.value })} />
+              <input aria-label="Colour code" className={`${field} w-28 shrink-0`} value={c.code} onChange={(e) => setColor(i, { code: e.target.value })} />
+              <button type="button" aria-label={`Remove colour ${c.name}`} onClick={() => setF((p) => ({ ...p, colors: p.colors.filter((_, j) => j !== i) }))} className="shrink-0 rounded-lg bg-destructive px-2 py-1.5 text-xs font-bold text-destructive-foreground">Remove</button>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-2 flex items-center gap-2">
+          <input type="color" aria-label="New colour picker" value={/^#[0-9a-fA-F]{6}$/.test(cCode) ? cCode : "#000000"} onChange={(e) => setCCode(e.target.value)} className="h-9 w-10 shrink-0 cursor-pointer rounded border border-input" />
+          <input aria-label="New colour name" placeholder="Colour name e.g. Blue" className={field} value={cName} onChange={(e) => setCName(e.target.value)} />
+          <input aria-label="New colour code" placeholder="#0000FF" className={`${field} w-28 shrink-0`} value={cCode} onChange={(e) => setCCode(e.target.value)} />
+          <button type="button" onClick={() => {
+            const name = cName.trim(); const code = cCode.trim();
+            if (!name) { toast.error("Enter a colour name"); return; }
+            if (!/^#[0-9a-fA-F]{3,8}$/.test(code)) { toast.error("Colour code must look like #FF0000"); return; }
+            if (f.colors.some((c) => c.name.toLowerCase() === name.toLowerCase())) { toast.error("That colour is already added"); return; }
+            setF((p) => ({ ...p, colors: [...p.colors, { name, code }] })); setCName("");
+          }} className="shrink-0 rounded-lg bg-foreground px-3 py-2 text-xs font-bold text-background">Add Colour</button>
+        </div>
+      </fieldset>
       <div className="md:col-span-2"><label className={label}>Description</label><textarea rows={4} className={field} value={f.description} onChange={(e) => set("description", e.target.value)} /></div>
       <div className="md:col-span-2">
         <label className={label}>Images (first one is the main photo)</label>

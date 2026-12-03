@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { deliveryFee } from "./delivery";
+import { parseColors } from "./catalog";
 
 const orderInput = z.object({
   customer_name: z.string().trim().min(2).max(120),
@@ -11,7 +12,7 @@ const orderInput = z.object({
   town: z.string().trim().min(2).max(80),
   region: z.string().trim().min(2).max(80),
   address: z.string().trim().min(10).max(500),
-  items: z.array(z.object({ id: z.string().uuid(), qty: z.number().int().min(1).max(50) })).min(1).max(50),
+  items: z.array(z.object({ id: z.string().uuid(), qty: z.number().int().min(1).max(50), color: z.string().trim().max(60).nullish() })).min(1).max(50),
 });
 
 // Creates an order awaiting bank transfer; prices and delivery fee computed on the server.
@@ -23,7 +24,7 @@ export const createOrder = createServerFn({ method: "POST" })
     if (bankError || !bank) throw new Error("Bank details are unavailable. Please try again before paying.");
     const ids = data.items.map((i) => i.id);
     const [{ data: prods, error }, { data: priv }] = await Promise.all([
-      supabaseAdmin.from("products").select("id, name, selling_price, stock").in("id", ids),
+      supabaseAdmin.from("products").select("id, name, selling_price, stock, colors").in("id", ids),
       supabaseAdmin.from("product_private").select("product_id, cost_price_private, delivery_cost, cost_confirmed").in("product_id", ids),
     ]);
     if (error) throw new Error(error.message);
@@ -32,8 +33,11 @@ export const createOrder = createServerFn({ method: "POST" })
       const p = prods?.find((x) => x.id === i.id);
       if (!p) throw new Error("A product in your cart is no longer available");
       if (p.stock < i.qty) throw new Error(`Only ${p.stock} left of ${p.name}`);
+      const colors = parseColors(p.colors);
+      const chosen = i.color ? colors.find((c) => c.name === i.color) : undefined;
+      if (colors.length && !chosen) throw new Error(`Please choose a colour for ${p.name}`);
       const price = Number(p.selling_price);
-      return { product_id: p.id, product_name: p.name, qty: i.qty, selling_price: price, profit_hidden: (price - (costs.get(p.id) ?? price)) * i.qty };
+      return { product_id: p.id, product_name: p.name, color_name: chosen?.name ?? null, color_code: chosen?.code ?? null, qty: i.qty, selling_price: price, profit_hidden: (price - (costs.get(p.id) ?? price)) * i.qty };
     });
     const subtotal = lines.reduce((s, l) => s + l.selling_price * l.qty, 0);
     const fee = deliveryFee(data.country, data.state, data.region);
@@ -51,7 +55,7 @@ export const createOrder = createServerFn({ method: "POST" })
     if (oe) throw new Error(oe.message);
     const { error: ie } = await supabaseAdmin.from("order_items").insert(lines.map((l) => ({ ...l, order_id: order.id })));
     if (ie) throw new Error(ie.message);
-    return { ref, subtotal, fee, total, bank: { name: bank.bank_name, accountName: bank.account_name, accountNumber: bank.account_number }, lines: lines.map((l) => ({ name: l.product_name, qty: l.qty, price: l.selling_price })) };
+    return { ref, subtotal, fee, total, bank: { name: bank.bank_name, accountName: bank.account_name, accountNumber: bank.account_number }, lines: lines.map((l) => ({ name: l.product_name, qty: l.qty, price: l.selling_price, color: l.color_name })) };
   });
 
 // Customer says they've transferred. Admin still confirms the money arrived.

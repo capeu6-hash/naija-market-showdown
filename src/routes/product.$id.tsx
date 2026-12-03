@@ -49,6 +49,7 @@ function ProductPage() {
 
   const [active, setActive] = useState(0);
   const [qty, setQty] = useState(1);
+  const [color, setColor] = useState<{ name: string; code: string } | null>(null);
   const [d, setD] = useState({ country: "Nigeria", state: "Lagos", town: "", region: "Ikeja", address: "" });
   if (!p) throw notFound();
   const gallery = [p.image_url, ...p.images].filter((x): x is string => !!x);
@@ -57,10 +58,11 @@ function ProductPage() {
   const total = p.selling_price * qty + fee;
   const related = products.filter((x) => x.category === p.category && x.id !== p.id).slice(0, 4);
 
-  const addToCart = () => add({ id: p.id, name: p.name, selling_price: p.selling_price, stock: p.stock, image_url: p.image_url });
-  const addQty = () => { for (let i = 0; i < qty; i++) addToCart(); };
+  const needsColor = p.colors.length > 0 && !color;
+  const addToCart = () => add({ id: p.id, name: p.name, selling_price: p.selling_price, stock: p.stock, image_url: p.image_url, color });
+  const addQty = () => { if (needsColor) { toast.error("Please choose a colour"); return false; } for (let i = 0; i < qty; i++) addToCart(); return true; };
   const wa = () => {
-    const msg = `Hello ShopArena NG, I want to order:\n${qty} x ${p.name} (${naira(p.selling_price)})\nDelivery: ${[d.address, d.region, d.town, d.state, d.country].filter(Boolean).join(", ")}\nDelivery fee: ${naira(fee)}\nTotal: ${naira(total)}\nI will pay by bank transfer to ${bank.name} ${bank.accountNumber} (${bank.accountName}).`;
+    const msg = `Hello ShopArena NG, I want to order:\n${qty} x ${p.name}${color ? ` - Colour: ${color.name}` : ""} (${naira(p.selling_price)})\nDelivery: ${[d.address, d.region, d.town, d.state, d.country].filter(Boolean).join(", ")}\nDelivery fee: ${naira(fee)}\nTotal: ${naira(total)}\nI will pay by bank transfer to ${bank.name} ${bank.accountNumber} (${bank.accountName}).`;
     window.open(`https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
   };
 
@@ -97,13 +99,28 @@ function ProductPage() {
                 {p.stock > 5 ? `In stock (${p.stock} available)` : p.stock > 0 ? `Only ${p.stock} left!` : "Out of stock"}
               </p>
               <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-foreground">{p.description}</p>
+              {p.colors.length > 0 && (
+                <div className="mt-4">
+                  <p className="text-sm font-semibold">Colour: <span className="font-normal">{color ? color.name : "Choose a colour"}</span></p>
+                  <div className="mt-2 flex flex-wrap gap-3" role="radiogroup" aria-label="Colour">
+                    {p.colors.map((c) => {
+                      const on = color?.name === c.name;
+                      return (
+                        <button key={c.name} type="button" role="radio" aria-checked={on} aria-label={c.name} title={c.name} onClick={() => setColor(c)}
+                          className={`h-9 w-9 rounded-full border border-border transition ${on ? "ring-3 ring-primary ring-offset-2 ring-offset-card" : "hover:scale-110"}`}
+                          style={{ backgroundColor: c.code }} />
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
               <div className="mt-4 flex items-center gap-3">
                 <label htmlFor="qty" className="text-sm font-semibold">Qty</label>
                 <input id="qty" type="number" min={1} max={Math.max(1, p.stock)} value={qty} onChange={(e) => setQty(Math.max(1, Math.min(p.stock || 1, Number(e.target.value) || 1)))} className="w-20 rounded-lg border border-input px-2 py-1.5 text-sm" />
               </div>
               <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                <button disabled={p.stock <= 0} onClick={() => { addQty(); toast.success("Added to cart"); }} className="rounded-xl border-2 border-foreground py-3 text-sm font-bold disabled:opacity-40">Add to Cart</button>
-                <button disabled={p.stock <= 0} onClick={() => { addQty(); navigate({ to: "/checkout" }); }} className="rounded-xl bg-foreground py-3 text-sm font-bold text-background disabled:opacity-40">Buy Now · Bank Transfer</button>
+                <button disabled={p.stock <= 0} onClick={() => { if (addQty()) toast.success("Added to cart"); }} className="rounded-xl border-2 border-foreground py-3 text-sm font-bold disabled:opacity-40">Add to Cart</button>
+                <button disabled={p.stock <= 0} onClick={() => { if (addQty()) navigate({ to: "/checkout" }); }} className="rounded-xl bg-foreground py-3 text-sm font-bold text-background disabled:opacity-40">Buy Now · Bank Transfer</button>
               </div>
             </div>
 

@@ -10,6 +10,7 @@ import { SupplierForm, type SupplierDraft } from "@/components/admin/SupplierFor
 import { BankSettings } from "@/components/admin/BankSettings";
 import { Button } from "@/components/ui/button";
 import { naira } from "@/lib/cart";
+import { parseColors } from "@/lib/catalog";
 import { adminLogin, getAdminDashboard, confirmOrderPaid, deleteProduct, deleteSupplier } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/admin")({
@@ -140,7 +141,7 @@ function AdminView({ token, onLogout }: { token: string; onLogout: () => void })
                     <td>{p.stock}</td>
                     <td>{p.supplier_id ? supName.get(p.supplier_id) ?? "—" : "—"}</td>
                     <td className="whitespace-nowrap pr-3">
-                      <button aria-label={`Edit ${p.name}`} className="p-1.5" onClick={() => { setEditP({ id: p.id, name: p.name, description: p.description ?? "", image_url: p.image_url ?? "", images: p.images ?? [], category: p.category, cost_price_private: p.cost_price_private, delivery_cost: p.delivery_cost, selling_price: p.selling_price, old_price: p.old_price, stock: p.stock, supplier_id: p.supplier_id }); window.scrollTo({ top: 0, behavior: "smooth" }); }}><Pencil className="h-4 w-4" /></button>
+                      <button aria-label={`Edit ${p.name}`} className="p-1.5" onClick={() => { setEditP({ id: p.id, name: p.name, description: p.description ?? "", image_url: p.image_url ?? "", images: p.images ?? [], category: p.category, cost_price_private: p.cost_price_private, delivery_cost: p.delivery_cost, selling_price: p.selling_price, old_price: p.old_price, stock: p.stock, supplier_id: p.supplier_id, colors: parseColors(p.colors) }); window.scrollTo({ top: 0, behavior: "smooth" }); }}><Pencil className="h-4 w-4" /></button>
                       <button aria-label={`Delete ${p.name}`} className="p-1.5 text-destructive" onClick={async () => { if (!confirm(`Delete ${p.name}?`)) return; try { await delP({ data: { token, id: p.id } }); toast.success("Deleted"); void load(); } catch (e) { toast.error((e as Error).message); } }}><Trash2 className="h-4 w-4" /></button>
                     </td>
                   </tr>
@@ -186,7 +187,7 @@ function AdminView({ token, onLogout }: { token: string; onLogout: () => void })
                   <span className={o.status === "paid" ? "text-success" : o.status === "transfer_sent" ? "font-semibold text-primary" : "text-muted-foreground"}>{o.status === "transfer_sent" ? "Money sent — confirm" : o.status}</span>
                 </div>
                 <p className="text-muted-foreground">{o.phone} · {[o.address, o.region, o.town, o.state, o.country].filter(Boolean).join(", ")}</p>
-                <p>{o.order_items.map((i) => `${i.qty}× ${i.product_name}`).join(", ")}</p>
+                <p>{o.order_items.map((i) => `${i.qty}× ${i.product_name}${i.color_name ? ` (${i.color_name})` : ""}`).join(", ")}</p>
                 <p>Total {naira(Number(o.total))} (delivery {naira(Number(o.delivery_fee))}) · Profit <span className="font-semibold text-success">{naira(o.order_items.reduce((a, i) => a + Number(i.profit_hidden), 0))}</span></p>
                 {o.status !== "paid" && <ConfirmBtn token={token} id={o.id} onDone={load} />}
               </div>

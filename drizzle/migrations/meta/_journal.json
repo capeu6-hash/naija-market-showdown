@@ -36,6 +36,13 @@
       "when": 1796105920714,
       "tag": "0004_scope_customer_settings_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796326605151,
+      "tag": "0005_product_colours",
+      "breakpoints": true
     }
   ]
 }

@@ -19,6 +19,7 @@ export type Database = {
           identity: string
           role: string
         }
+        ComputedFields: never
         Insert: {
           identity: string
           role?: string
@@ -37,6 +38,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_name: string
           account_number: string
@@ -60,6 +62,7 @@ export type Database = {
           locked_until: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attempt_key: string
           failures?: number
@@ -76,6 +79,8 @@ export type Database = {
       }
       order_items: {
         Row: {
+          color_code: string | null
+          color_name: string | null
           created_at: string
           id: string
           image_url: string | null
@@ -86,7 +91,10 @@ export type Database = {
           qty: number
           selling_price: number
         }
+        ComputedFields: never
         Insert: {
+          color_code?: string | null
+          color_name?: string | null
           created_at?: string
           id?: string
           image_url?: string | null
@@ -98,6 +106,8 @@ export type Database = {
           selling_price: number
         }
         Update: {
+          color_code?: string | null
+          color_name?: string | null
           created_at?: string
           id?: string
           image_url?: string | null
@@ -155,6 +165,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           address: string
           country?: string
@@ -209,6 +220,7 @@ export type Database = {
           product_id: string
           supplier_id: string | null
         }
+        ComputedFields: never
         Insert: {
           cost_confirmed?: boolean
           cost_price_private: number
@@ -250,6 +262,7 @@ export type Database = {
       products: {
         Row: {
           category: string
+          colors: NonNullable<Json>
           created_at: string
           description: string | null
           estimated_price: boolean
@@ -265,8 +278,10 @@ export type Database = {
           stock: number
           supplier_name: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string
+          colors?: NonNullable<Json>
           created_at?: string
           description?: string | null
           estimated_price?: boolean
@@ -284,6 +299,7 @@ export type Database = {
         }
         Update: {
           category?: string
+          colors?: NonNullable<Json>
           created_at?: string
           description?: string | null
           estimated_price?: boolean
@@ -311,6 +327,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string
@@ -333,19 +350,20 @@ export type Database = {
       }
       store_settings: {
         Row: {
-          delivery_fees: Json
+          delivery_fees: NonNullable<Json>
           id: string
           shop_name: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
-          delivery_fees?: Json
+          delivery_fees?: NonNullable<Json>
           id?: string
           shop_name?: string
           whatsapp?: string
         }
         Update: {
-          delivery_fees?: Json
+          delivery_fees?: NonNullable<Json>
           id?: string
           shop_name?: string
           whatsapp?: string
@@ -362,6 +380,7 @@ export type Database = {
           supplies: string | null
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           business_name: string
           cost_price?: number | null
@@ -391,6 +410,7 @@ export type Database = {
           order_ref: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_name: string
@@ -414,6 +434,7 @@ export type Database = {
           blocked: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           blocked?: boolean
           user_id: string
@@ -431,6 +452,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -450,6 +472,7 @@ export type Database = {
       public_products: {
         Row: {
           category: string | null
+          colors: Json | null
           created_at: string | null
           description: string | null
           id: string | null
@@ -463,8 +486,10 @@ export type Database = {
           stock: number | null
           supplier_name: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
+          colors?: Json | null
           created_at?: string | null
           description?: string | null
           id?: string | null
@@ -480,6 +505,7 @@ export type Database = {
         }
         Update: {
           category?: string | null
+          colors?: Json | null
           created_at?: string | null
           description?: string | null
           id?: string | null
