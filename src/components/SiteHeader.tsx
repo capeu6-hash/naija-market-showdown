@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Headphones, Home, LogOut, ShoppingBag, ShoppingCart, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { useCustomerSession } from "@/lib/customer-session";
 export function SiteHeader() {
   const { count, total } = useCart();
   const { user, ready } = useCustomerSession();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const displayName = (user?.user_metadata?.["full_name"] as string | undefined)?.trim().split(" ")[0] || user?.email?.split("@")[0] || "Account";
@@ -56,17 +57,17 @@ export function SiteHeader() {
           </div>
         </div>
         <nav aria-label="Main navigation" className="mx-auto grid max-w-6xl grid-cols-4 gap-1 px-4 pb-3 sm:flex sm:gap-2">
-          <Button asChild variant="ghost" className="h-10 px-2 text-ink-foreground hover:bg-ink-muted/20 hover:text-ink-foreground sm:px-4">
-            <Link to="/" preload="intent" activeOptions={{ exact: true }} activeProps={{ className: "bg-ink-muted/20 text-gold" }}><Home />Home</Link>
+          <Button asChild variant="ghost" className={`h-10 px-2 sm:px-4 ${pathname === "/" ? "bg-background text-foreground hover:bg-background/90 hover:text-foreground" : "bg-ink text-ink-foreground hover:bg-ink/90 hover:text-ink-foreground"}`}>
+            <Link to="/" preload="intent" activeOptions={{ exact: true }}><Home />Home</Link>
           </Button>
-          <Button asChild variant="ghost" className="h-10 px-2 text-ink-foreground hover:bg-ink-muted/20 hover:text-ink-foreground sm:px-4">
-            <Link to="/shop" hash="shop" preload="intent" activeProps={{ className: "bg-ink-muted/20 text-gold" }}><ShoppingBag />Shop</Link>
+          <Button asChild variant="ghost" className={`h-10 px-2 sm:px-4 ${pathname === "/shop" ? "bg-background text-foreground hover:bg-background/90 hover:text-foreground" : "bg-ink text-ink-foreground hover:bg-ink/90 hover:text-ink-foreground"}`}>
+            <Link to="/shop" hash="shop" preload="intent"><ShoppingBag />Shop</Link>
           </Button>
-          <Button asChild variant="premium" className="h-10 px-2 sm:px-4">
+          <Button asChild variant="ghost" className={`h-10 px-2 sm:px-4 ${pathname === "/checkout" ? "bg-background text-foreground hover:bg-background/90 hover:text-foreground" : "bg-ink text-ink-foreground hover:bg-ink/90 hover:text-ink-foreground"}`}>
             <Link to="/checkout" aria-label={`Cart (${count})`} title={`Cart total: ${naira(total)}`} preload="intent"><ShoppingCart /><span>Cart ({count})</span></Link>
           </Button>
-          <Button asChild variant="ghost" className="h-10 px-2 text-ink-foreground hover:bg-ink-muted/20 hover:text-ink-foreground sm:px-4">
-            <Link to="/login" preload="intent" activeProps={{ className: "bg-ink-muted/20 text-gold" }}><UserRound />Account</Link>
+          <Button asChild variant="ghost" className={`h-10 px-2 sm:px-4 ${pathname === "/login" || pathname === "/reset-password" ? "bg-background text-foreground hover:bg-background/90 hover:text-foreground" : "bg-ink text-ink-foreground hover:bg-ink/90 hover:text-ink-foreground"}`}>
+            <Link to="/login" preload="intent"><UserRound />Account</Link>
           </Button>
         </nav>
       </header>

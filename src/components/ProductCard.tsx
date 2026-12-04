@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { ImageIcon, Star } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useCart, naira } from "@/lib/cart";
 import type { Product } from "@/lib/catalog";
 
@@ -26,13 +27,11 @@ export function ProductCard({ p }: { p: Product & { rating?: number } }) {
           {p.old_price ? <span className="text-xs text-muted-foreground line-through">{naira(p.old_price)}</span> : null}
         </div>
         <p className="flex items-center gap-1 text-xs text-muted-foreground"><Star className="h-3 w-3 fill-gold text-gold" />{(p.rating ?? 4.7).toFixed(1)} · {p.stock > 0 ? `${p.stock} left` : "Out of stock"}</p>
-        {p.colors?.length ? (
-          <Link to="/product/$id" params={{ id: p.id }} className="mt-auto rounded-xl bg-primary px-3 py-2 text-center text-sm font-bold text-primary-foreground transition hover:bg-gold hover:text-gold-foreground">Choose Colour</Link>
-        ) : <button
+        <Button
           disabled={p.stock <= 0}
           onClick={() => { add({ id: p.id, name: p.name, selling_price: p.selling_price, stock: p.stock, image_url: p.image_url }); toast.success("Added to cart"); }}
-          className="mt-auto rounded-xl bg-primary px-3 py-2 text-sm font-bold text-primary-foreground transition hover:bg-gold hover:text-gold-foreground disabled:opacity-40"
-        >Add to Cart</button>}
+          className="mt-auto h-auto w-full rounded-xl bg-primary px-3 py-2 text-sm font-bold text-primary-foreground transition hover:bg-gold hover:text-gold-foreground"
+        >Add to Cart</Button>
       </div>
     </div>
   );
