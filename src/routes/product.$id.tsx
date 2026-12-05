@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { MessageCircle, Truck } from "lucide-react";
@@ -7,11 +7,12 @@ import { ProductCard } from "@/components/ProductCard";
 import { useCart, naira } from "@/lib/cart";
 import { productsQuery } from "@/lib/catalog";
 import { bankQuery } from "@/lib/bank";
+import { useCustomerSession } from "@/lib/customer-session";
 import { COUNTRIES, LAGOS_AREAS, NG_STATES, STORE_WHATSAPP, deliveryFee } from "@/lib/delivery";
 
 export const Route = createFileRoute("/product/$id")({
   loader: async ({ context, params }) => {
-    const [list] = await Promise.all([context.queryClient.ensureQueryData(productsQuery), context.queryClient.ensureQueryData(bankQuery)]);
+    const list = await context.queryClient.ensureQueryData(productsQuery);
     const p = list.find((x) => x.id === params.id);
     if (!p) throw notFound();
     return { name: p.name, description: p.description ?? "" };
@@ -41,9 +42,10 @@ const label = "mb-1 block text-xs font-semibold text-foreground";
 
 function ProductPage() {
   const { id } = Route.useParams();
+  const { user, ready } = useCustomerSession();
   const { data: products } = useSuspenseQuery(productsQuery);
   const p = products.find((x) => x.id === id);
-  const { data: bank } = useSuspenseQuery(bankQuery);
+  const { data: bank } = useQuery({ ...bankQuery, enabled: ready && !!user });
   const { add } = useCart();
   const navigate = useNavigate();
 
@@ -62,6 +64,7 @@ function ProductPage() {
   const addToCart = () => add({ id: p.id, name: p.name, selling_price: p.selling_price, stock: p.stock, image_url: p.image_url, color });
   const addQty = () => { if (needsColor) { toast.error("Please choose a colour"); return false; } for (let i = 0; i < qty; i++) addToCart(); return true; };
   const wa = () => {
+    if (!bank) return;
     const msg = `Hello ShopArena NG, I want to order:\n${qty} x ${p.name}${color ? ` - Colour: ${color.name}` : ""} (${naira(p.selling_price)})\nDelivery: ${[d.address, d.region, d.town, d.state, d.country].filter(Boolean).join(", ")}\nDelivery fee: ${naira(fee)}\nTotal: ${naira(total)}\nI will pay by bank transfer to ${bank.name} ${bank.accountNumber} (${bank.accountName}).`;
     window.open(`https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
   };
@@ -143,10 +146,14 @@ function ProductPage() {
                 <div className="flex justify-between"><span>Delivery fee</span><span>{naira(fee)}</span></div>
                 <div className="flex justify-between font-bold"><span>Total</span><span>{naira(total)}</span></div>
               </div>
-              <p className="mt-3 text-xs text-muted-foreground">Pay by bank transfer: {bank.name} · {bank.accountNumber} · {bank.accountName}</p>
-              <button onClick={wa} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-success py-3 text-sm font-bold text-success-foreground">
-                <MessageCircle className="h-4 w-4" /> Confirm order on WhatsApp
-              </button>
+              {user && bank && (
+                <>
+                  <p className="mt-3 text-xs text-muted-foreground">Pay by bank transfer: {bank.name} · {bank.accountNumber} · {bank.accountName}</p>
+                  <button onClick={wa} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-success py-3 text-sm font-bold text-success-foreground">
+                    <MessageCircle className="h-4 w-4" /> Confirm order on WhatsApp
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>

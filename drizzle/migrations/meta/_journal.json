@@ -43,6 +43,13 @@
       "when": 1796326605151,
       "tag": "0005_product_colours",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796477125937,
+      "tag": "0006_allow_public_product_browsing",
+      "breakpoints": true
     }
   ]
 }
