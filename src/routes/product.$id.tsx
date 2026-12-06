@@ -15,20 +15,48 @@ export const Route = createFileRoute("/product/$id")({
     const list = await context.queryClient.ensureQueryData(productsQuery);
     const p = list.find((x) => x.id === params.id);
     if (!p) throw notFound();
-    return { name: p.name, description: p.description ?? "" };
+    return {
+      name: p.name,
+      description: p.description ?? "",
+      category: p.category,
+      imageUrl: [p.image_url, ...p.images].find((url): url is string => !!url && url.startsWith("https://")) ?? null,
+    };
   },
-  head: ({ loaderData }) => ({
-    meta: loaderData
-      ? [
-          { title: `${loaderData.name} — ShopArena NG` },
-          { name: "description", content: loaderData.description.slice(0, 155) },
-          { property: "og:title", content: `${loaderData.name} — ShopArena NG` },
-          { property: "og:description", content: loaderData.description.slice(0, 155) },
-          { property: "og:type", content: "product" },
-          { name: "twitter:card", content: "summary_large_image" },
-        ]
-      : [{ title: "Product unavailable — ShopArena NG" }, { name: "robots", content: "noindex" }],
-  }),
+  head: ({ loaderData, params }) => {
+    const pageUrl = `https://naija-market-showdown.lovable.app/product/${encodeURIComponent(params.id)}`;
+    if (!loaderData) {
+      return {
+        meta: [{ title: "Product unavailable — ShopArena NG" }, { name: "robots", content: "noindex" }],
+        links: [{ rel: "canonical", href: pageUrl }],
+      };
+    }
+
+    const title = `Buy ${loaderData.name} Online in Nigeria | ShopArena NG`;
+    const productDetails = loaderData.description.trim().replace(/\s+/g, " ");
+    const description = (productDetails
+      ? `${loaderData.name} — ${productDetails}`
+      : `Shop ${loaderData.name} in ${loaderData.category} at ShopArena NG.`
+    ).slice(0, 155);
+
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "product" },
+        { property: "og:url", content: pageUrl },
+        ...(loaderData.imageUrl
+          ? [
+              { property: "og:image", content: loaderData.imageUrl },
+              { name: "twitter:image", content: loaderData.imageUrl },
+            ]
+          : []),
+        { name: "twitter:card", content: loaderData.imageUrl ? "summary_large_image" : "summary" },
+      ],
+      links: [{ rel: "canonical", href: pageUrl }],
+    };
+  },
   notFoundComponent: () => (
     <div className="min-h-screen bg-muted">
       <p className="py-20 text-center text-muted-foreground">This product is no longer available. <Link to="/" className="font-semibold text-foreground underline">Back to shop</Link></p>
