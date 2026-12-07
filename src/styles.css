@@ -212,3 +212,38 @@
     color: var(--color-foreground);
   }
 }
+
+/* A light candy-cane frame carries the shared holiday theme beyond the header. */
+.christmas-theme body::before,
+.christmas-theme body::after {
+  content: "";
+  position: fixed;
+  z-index: 45;
+  inset-block: 0;
+  width: 10px;
+  pointer-events: none;
+  opacity: 0.72;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--festive-red) 0 7px,
+    var(--festive-foreground) 7px 14px
+  );
+}
+
+.christmas-theme body::before {
+  inset-inline-start: 0;
+  border-inline-end: 2px solid var(--festive-green);
+}
+
+.christmas-theme body::after {
+  inset-inline-end: 0;
+  border-inline-start: 2px solid var(--festive-green);
+}
+
+@media (max-width: 640px) {
+  .christmas-theme body::before,
+  .christmas-theme body::after {
+    width: 5px;
+    opacity: 0.55;
+  }
+}
